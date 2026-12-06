@@ -4,6 +4,7 @@ package SurveillanceDroneStructure {
 
 	private import ScalarValues::Real;
 	private import SI::ampere;
+	private import SI::kg;
 	private import ScalarValues::String;
 	private import ISQBase::MassValue;
 	private import ISQBase::LengthValue;
@@ -19,7 +20,7 @@ package SurveillanceDroneStructure {
 	part def Airframe {
 		doc /* Structural support, attachment points, quad-X or H layout. */
 		attribute wheelbase : LengthValue;
-		attribute weight : MassValue;
+		attribute mass : MassValue = 0.58 [kg];
 		attribute maxPayloadCapacity : MassValue;
 		attribute foldableArms : String;
 		attribute ipRating : String;
@@ -30,6 +31,7 @@ package SurveillanceDroneStructure {
 		attribute thrust : ForceValue;
 		attribute hoverThrottle : Real;
 		attribute maxCurrent : ElectricCurrentValue;
+		attribute mass : MassValue = 0.105 [kg];
 		port cmd : MotorCommandPort;
 		port pwr : ~PowerPort { :>> maxCurrent = 30 [A]; }
 	}
@@ -41,6 +43,8 @@ package SurveillanceDroneStructure {
 		part propulsionUnit3 : PropulsionUnit;
 		part propulsionUnit4 : PropulsionUnit;
 		attribute thrustTotal : ForceValue;
+		attribute mass : MassValue = propulsionUnit1.mass + propulsionUnit2.mass
+			+ propulsionUnit3.mass + propulsionUnit4.mass;
 	}
 
 	part def FlightController {
@@ -83,6 +87,7 @@ package SurveillanceDroneStructure {
 		connect gnss.positionOut to flightController.sensorIn;
 		attribute geofenceBehavior : String;
 		attribute failsafeLogic : String;
+		attribute mass : MassValue = 0.085 [kg];
 	}
 
 	part def Gimbal {
@@ -91,6 +96,7 @@ package SurveillanceDroneStructure {
 		attribute tiltRange : AngularMeasureValue;
 		attribute maxAngularRate : AngularVelocityValue;
 		attribute payloadCapacity : MassValue;
+		attribute mass : MassValue = 0.19 [kg];
 		port cmd : GimbalCommandPort;
 		port cameraCtrl : CameraControlPort;
 		port pwr : ~PowerPort { :>> maxCurrent = 0.5 [A]; }
@@ -105,6 +111,7 @@ package SurveillanceDroneStructure {
 		attribute frameRate : Real;
 		attribute fov : Real;
 		attribute zoomRange : Real;
+		attribute mass : MassValue = 0.31 [kg];
 		port videoOut : TelemetryPort;
 		port control : ~CameraControlPort;
 		port pwr : ~PowerPort { :>> maxCurrent = 0.3 [A]; }
@@ -115,6 +122,7 @@ package SurveillanceDroneStructure {
 		attribute range : LengthValue;
 		attribute latency : DurationValue;
 		attribute bandwidth : Real;
+		attribute mass : MassValue = 0.055 [kg];
 		port c2In : RCCommandPort;
 		port telemetryIn : ~TelemetryPort;
 		port videoIn : ~TelemetryPort;
@@ -125,11 +133,12 @@ package SurveillanceDroneStructure {
 		attribute nominalVoltage : ElectricPotentialDifferenceValue;
 		attribute capacity : ElectricChargeValue;
 		attribute maxDischargeRate : ElectricCurrentValue;
-		attribute weight : MassValue;
+		attribute mass : MassValue = 0.62 [kg];
 		port pwrOut : PowerPort;
 	}
 
 	part def PowerDistribution {
+		attribute mass : MassValue = 0.035 [kg];
 		port mainPower : ~PowerPort;
 		port regulated5V : PowerPort;
 		port regulated12V : PowerPort;
@@ -140,6 +149,7 @@ package SurveillanceDroneStructure {
 		part battery : Battery;
 		part distribution : PowerDistribution;
 		attribute flightTimeNominal : DurationValue;
+		attribute mass : MassValue = battery.mass + distribution.mass;
 	}
 
 	part def SurveillanceQuadrotorDrone {
@@ -151,6 +161,10 @@ package SurveillanceDroneStructure {
 		part cameraPayload : CameraPayload;
 		part communication : Communication;
 		part power : Power;
+
+		// Take-off mass: the subsystems' masses, rolled up.
+		attribute totalMass : MassValue = airframe.mass + propulsion.mass + flightControl.mass
+			+ gimbal.mass + cameraPayload.mass + communication.mass + power.mass;
 
 		connect flightControl.flightController.motorCmd to propulsion.propulsionUnit1.cmd;
 		connect flightControl.flightController.motorCmd to propulsion.propulsionUnit2.cmd;
