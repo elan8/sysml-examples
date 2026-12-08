@@ -62,28 +62,29 @@ power ports can redefine it for their loads.
 
 ## Modelling In Spec42
 
-This walkthrough needs Spec42 0.65 or later. Open the `drone` folder in VS Code; every change
-below is an ordinary text edit you can undo and commit.
+This walkthrough needs Spec42 0.65 or later. Open the `drone` folder in VS Code. The model is
+changed in the SysML text; the Views panel draws it, and every view, table and matrix follows each
+edit once analysis finishes.
 
 1. **See the computed mass.** In `SurveillanceDroneStructure.sysml`, each subsystem declares
    its `mass`; `Propulsion` and `Power` add up their parts, and `SurveillanceQuadrotorDrone`
    adds up the subsystems in `totalMass`. The editor shows each computed value next to its
-   expression: 0.42 kg, 0.655 kg, and a take-off mass of 2.295 kg. Change a subsystem's mass and the
-   totals follow.
+   expression: 0.42 kg, 0.655 kg, and a take-off mass of 2.295 kg. Select `droneInstance` and
+   the Feature Inspector lists the values it inherits, such as `totalMass = 2.295 [kg]`. Change a
+   subsystem's mass and the totals follow.
 2. **View the missions.** Run **Spec42: Open Views** and pick `missions`: each use case with the
    pilot as its actor and the drone as its subject.
-3. **Add a requirement from the table.** Open `requirementsTable`, choose **Add requirement**
-   and name it `maxTakeoffMass`. It is written into `DroneRequirements`. Then give it an
-   identifier in the table, such as `R11`.
-4. **Satisfy it from the matrix.** Open `satisfaction`. The new requirement is a row; double-click
-   its cell under `droneInstance` to add a `satisfy` of it by `droneInstance`, next to the
-   others in `SurveillanceDrone`. Double-click again to remove it.
-5. **Add a part from a diagram.** Open `structure`, right-click a subsystem such as `gimbal` and
-   choose **Add part**, then pick a type. Spec42 says where it wrote the part.
-6. **Commit.** `git diff` shows the requirement, the `satisfy` and the part as plain SysML text.
-
-To start a view of your own, put the cursor on an element's name, such as `Power`, and run
-**Create View...**.
+3. **Add a requirement.** In `SurveillanceDrone.sysml`, add
+   `requirement <R11> maxTakeoffMass : EnduranceReq;` to `DroneRequirements` (any requirement
+   definition will do for the walkthrough). Open `requirementsTable`: the new row is there.
+4. **Satisfy it.** Add `satisfy DroneRequirements::maxTakeoffMass by droneInstance;` next to the
+   other `satisfy` statements. Open `satisfaction`: the requirement is a row with a filled cell
+   under `droneInstance`.
+5. **Create a view.** Put the cursor anywhere in `part power : Power;` inside
+   `SurveillanceQuadrotorDrone` and run **Create View...** from the editor's context menu. Choose
+   *Interconnection View*: Spec42 declares `powerConnections` after the drone definition and opens
+   it, showing the battery, the power distribution and the connection between them.
+6. **Commit.** `git diff` shows the requirement, the `satisfy` and the view as plain SysML text.
 
 ## What Is Intentionally Simplified
 
